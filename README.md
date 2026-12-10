@@ -1,51 +1,74 @@
 
-# Subdomain Takeover Assessment
+# Subdomain Takeover DNS Assessment
 
-Automated, authorized subdomain takeover detection
-using GitHub Actions and ProjectDiscovery tools.
+GitHub Actions-based DNS misconfiguration assessment.
 
-## Tools
+## Features
 
-- Subfinder
-- dnsx
-- Nuclei
-- Python 3
+- Passive subdomain discovery
+- Strict root-domain scope validation
+- Batched DNS investigation
+- CNAME record collection
+- A and AAAA record checks
+- Potential dangling CNAME identification
+- JSONL and CSV reporting
+- GitHub Actions artifacts
 
-## Setup
+## Installation
 
-1. Fork or clone this repository.
-2. Edit scope/domains.txt.
-3. Add only authorized domains.
-4. Push changes to GitHub.
-5. Open the Actions tab.
-6. Select Authorized Subdomain Takeover Assessment.
-7. Click Run workflow.
+Install Python 3 and Go.
+
+Install dependencies:
+
+pip install -r requirements.txt
+
+Install Subfinder:
+
+go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+
+## Configure scope
+
+Edit:
+
+scope/domains.txt
+
+Add only authorized domains.
+
+## Local execution
+
+chmod +x scripts/scan.sh
+
+./scripts/scan.sh
+
+## GitHub execution
+
+1. Push the repository.
+2. Open GitHub Actions.
+3. Select Authorized Subdomain DNS Assessment.
+4. Click Run workflow.
+5. Download the assessment artifact.
 
 ## Results
 
-GitHub Actions generates an assessment artifact.
+results/
+  validated-scope.txt
+  subfinder.txt
+  in-scope.txt
+  dns-results.jsonl
+  dns-report.csv
+  potential-dangling.csv
+  summary.txt
+  assessment.log
 
-The artifact contains:
+## Security limitations
 
-- Discovered subdomains
-- Validated scope
-- Resolved DNS hosts
-- CNAME records
-- Nuclei detections
-- CSV report
-- Summary report
+DNS findings are preliminary indicators.
 
-## Security
+A dangling CNAME does not prove that a third-party
+resource can be claimed.
 
-- Scope is maintained in the repository.
-- No arbitrary target input is accepted.
-- No resource claiming or registration is performed.
-- Detection results require manual verification.
+Provider-specific ownership verification and
+manual security validation are required.
 
-## Important
-
-A scanner fingerprint is not proof of a
-confirmed subdomain takeover.
-
-Validate provider ownership status before
-classifying any finding as exploitable.
+This project does not claim resources or modify
+third-party infrastructure.
