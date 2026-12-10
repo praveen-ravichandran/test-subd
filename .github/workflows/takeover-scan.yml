@@ -1,0 +1,11 @@
+name: Placeholder Workflow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Stub step
+        run: echo "Stub on default branch. Select the feat branch to run the real workflow."
