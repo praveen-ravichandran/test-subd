@@ -1,0 +1,66 @@
+
+name: Authorized Subdomain Takeover Assessment
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: takeover-assessment
+  cancel-in-progress: false
+
+jobs:
+  takeover-assessment:
+    name: Ubuntu Security Assessment
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y jq dnsutils python3
+
+      - name: Install Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.x'
+
+      - name: Install security tools
+        run: |
+          mkdir -p "$HOME/go/bin"
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+
+          go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest
+          go install github.com/projectdiscovery/dnsx/cmd/dnsx@latest
+          go install github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest
+
+      - name: Verify tool installation
+        run: |
+          subfinder -version
+          dnsx -version
+          nuclei -version
+
+      - name: Update Nuclei templates
+        run: nuclei -update-templates
+
+      - name: Run authorized assessment
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          chmod +x scripts/scan.sh
+          ./scripts/scan.sh
+
+      - name: Upload assessment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: takeover-assessment-${{ github.run_id }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30

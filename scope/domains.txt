@@ -1,0 +1,5 @@
+
+# Only domains you own or are authorized to assess
+
+example.com
+example.org
